@@ -1,6 +1,6 @@
 # pqcscan
 
-`pqcscan` is a small scanner, similar to sslyze, that checks how ready a TLS service is for post-quantum cryptography (PQC).
+`pqcscan` is a small scanner, that checks how ready a TLS service is for post-quantum cryptography (PQC).
 
 For each Target (`host[:port]`) it checks:
 
@@ -73,8 +73,3 @@ Example output:
 
 `0` means no findings above INFO, `1` means at least one WARN, and `2` means at least one FAIL. The code reflects the worst result across all Targets, so you can use the tool as a CI gate.
 
-## Tests
-
-```sh
-python3 -m unittest test_pqcscan
-```
