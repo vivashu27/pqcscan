@@ -35,12 +35,29 @@ Example output:
 
 ```
 == cloudflare.com:443 ==
-  Protocols  SSLv3 no  TLS 1.0 yes  TLS 1.1 yes  TLS 1.2 yes  TLS 1.3 yes
-  PQC KEX    X25519MLKEM768 yes  SecP256r1MLKEM768 no  ...  X25519Kyber768Draft00 yes
+
+  | Protocol | Supported (yes/no) |
+  |----------|--------------------|
+  | SSLv3    | no                 |
+  | TLS 1.0  | yes                |
+  | TLS 1.1  | yes                |
+  | TLS 1.2  | yes                |
+  | TLS 1.3  | yes                |
+
+  | Post-Quantum Cryptography algorithm | Supported (yes/no) |
+  |-------------------------------------|--------------------|
+  | X25519MLKEM768                      | yes                |
+  | SecP256r1MLKEM768                   | no                 |
+  | SecP384r1MLKEM1024                  | no                 |
+  | MLKEM512                            | no                 |
+  | MLKEM768                            | no                 |
+  | MLKEM1024                           | no                 |
+  | X25519Kyber768Draft00               | yes                |
+
   [FAIL] Deprecated Protocol enabled: TLS 1.0
   [FAIL] Deprecated Protocol enabled: TLS 1.1
   [WARN] Quantum-Vulnerable Protocol enabled: TLS 1.2 (classical key exchange only)
-  [INFO] PQC key exchange: X25519MLKEM768
+  [INFO] Post-Quantum Cryptography key exchange: X25519MLKEM768
   [INFO] Classical (no ML-DSA/SLH-DSA) certificate: key ecPublicKey, signed with ecdsa-with-SHA256
 ```
 

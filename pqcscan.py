@@ -251,20 +251,20 @@ def assess(r: Report) -> list[tuple[str, str]]:
     if r.protocols.get("TLS 1.2"):
         f.append(("WARN", "Quantum-Vulnerable Protocol enabled: TLS 1.2 (classical key exchange only)"))
     if not r.protocols.get("TLS 1.3"):
-        f.append(("FAIL", "TLS 1.3 not supported: PQC key exchange is impossible"))
+        f.append(("FAIL", "TLS 1.3 not supported: Post-Quantum Cryptography key exchange is impossible"))
     mlkem = [g for g, ok in r.kem_groups.items() if ok and g not in OBSOLETE_DRAFTS]
     drafts = [g for g, ok in r.kem_groups.items() if ok and g in OBSOLETE_DRAFTS]
     if mlkem:
-        f.append(("INFO", f"PQC key exchange: {', '.join(mlkem)}"))
+        f.append(("INFO", f"Post-Quantum Cryptography key exchange: {', '.join(mlkem)}"))
     elif drafts:
-        f.append(("WARN", f"Only Obsolete Draft PQC key exchange: {', '.join(drafts)} (migrate to X25519MLKEM768)"))
+        f.append(("WARN", f"Only obsolete draft Post-Quantum Cryptography key exchange: {', '.join(drafts)} (migrate to X25519MLKEM768)"))
     else:
-        f.append(("FAIL", "No PQC key exchange (ML-KEM) supported"))
+        f.append(("FAIL", "No Post-Quantum Cryptography key exchange (ML-KEM) supported"))
     c = r.certificate
     if c and "error" in c:
         f.append(("INFO", c["error"]))
     elif c:
-        kind = "PQC" if c["pqc"] else "Classical (no ML-DSA/SLH-DSA)"
+        kind = "Post-Quantum Cryptography" if c["pqc"] else "Classical (no ML-DSA/SLH-DSA)"
         f.append(("INFO", f"{kind} certificate: key {c['key_algorithm']}, signed with {c['signature_algorithm']}"))
     return f
 
@@ -278,23 +278,29 @@ def exit_code(findings) -> int:
 COLORS = {"FAIL": "\033[31m", "WARN": "\033[33m", "INFO": "\033[36m"}
 
 
+def _table(header: tuple[str, str], d: dict[str, bool]) -> list[str]:
+    rows = [header] + [(k, "yes" if v else "no") for k, v in d.items()]
+    w = [max(len(r[i]) for r in rows) for i in (0, 1)]
+    line = lambda a, b: f"  | {a:<{w[0]}} | {b:<{w[1]}} |"
+    return [line(*rows[0]), f"  |{'-' * (w[0] + 2)}|{'-' * (w[1] + 2)}|"] + [line(*r) for r in rows[1:]] + [""]
+
+
 def render(r: Report, findings, color: bool) -> str:
-    yn = lambda d: "  ".join(f"{k} {'yes' if v else 'no'}" for k, v in d.items())
     paint = lambda s: f"{COLORS[s]}{s}\033[0m" if color else s
-    lines = [f"== {r.target} =="]
+    lines = [f"== {r.target} ==", ""]
     if r.protocols:
-        lines.append(f"  Protocols  {yn(r.protocols)}")
+        lines += _table(("Protocol", "Supported (yes/no)"), r.protocols)
     if r.kem_groups:
-        lines.append(f"  PQC KEX    {yn(r.kem_groups)}")
+        lines += _table(("Post-Quantum Cryptography algorithm", "Supported (yes/no)"), r.kem_groups)
     lines += [f"  [{paint(s)}] {m}" for s, m in findings]
-    return "\n".join(lines)
+    return "\n".join(lines) + "\n"
 
 
 def main(argv=None) -> int:
     import argparse
     import json
     import sys
-    ap = argparse.ArgumentParser(description="Scan TLS Targets for Deprecated Protocols and PQC support.",
+    ap = argparse.ArgumentParser(description="Scan TLS Targets for Deprecated Protocols and Post-Quantum Cryptography support.",
                                  epilog="Exit code: 0 clean, 1 WARN, 2 FAIL (worst over all targets).")
     ap.add_argument("targets", nargs="*", metavar="host[:port]")
     ap.add_argument("-f", "--file", type=argparse.FileType(), help="file with one target per line")
